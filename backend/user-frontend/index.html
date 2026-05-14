@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Panel</title>
+</head>
+<body>
+    <h1>Feature Flag Checker</h1>
+
+    <input type="text" id="flag-key" placeholder="Enter feature key (e.g. dark_mode)"><br><br>
+    <input type="number" id="org-id" placeholder="Enter Organization ID"><br><br>
+    <button onclick="checkFlag()">Check Feature</button>
+
+    <h2 id="result"></h2>
+
+    <script>
+        async function checkFlag() {
+            const flag_key = document.getElementById('flag-key').value;
+            const org_id = document.getElementById('org-id').value;
+
+            const res = await fetch(
+                `http://localhost:3000/api/flags/check?flag_key=${flag_key}&org_id=${org_id}`
+            );
+
+            const data = await res.json();
+
+            if (data.enabled) {
+                document.getElementById('result').textContent = `✅ ${flag_key} is ENABLED`;
+            } else {
+                document.getElementById('result').textContent = `❌ ${flag_key} is DISABLED`;
+            }
+        }
+    </script>
+</body>
+</html>

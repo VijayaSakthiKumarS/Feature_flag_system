@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Super Admin</title>
+</head>
+<body>
+    <h1>Super Admin Panel</h1>
+
+    <!-- Login Section -->
+    <div id="login-section">
+        <h2>Login</h2>
+        <input type="email" id="email" placeholder="Email"><br><br>
+        <input type="password" id="password" placeholder="Password"><br><br>
+        <button onclick="login()">Login</button>
+        <p id="login-msg"></p>
+    </div>
+
+    <!-- Dashboard Section (hidden until login) -->
+    <div id="dashboard" style="display:none">
+        <h2>Create Organization</h2>
+        <input type="text" id="org-name" placeholder="Organization name"><br><br>
+        <button onclick="createOrg()">Create Org</button>
+        <p id="org-msg"></p>
+
+        <h2>Organizations List</h2>
+        <button onclick="getOrgs()">Refresh List</button>
+        <ul id="org-list"></ul>
+    </div>
+
+    <script>
+        let token = '';
+
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            const res = await fetch('http://localhost:3000/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+
+            const data = await res.json();
+
+            if (data.token && data.role === 'super_admin') {
+                token = data.token;
+                document.getElementById('login-section').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                getOrgs();
+            } else {
+                document.getElementById('login-msg').textContent = 'Invalid credentials!';
+            }
+        }
+
+        async function createOrg() {
+            const name = document.getElementById('org-name').value;
+
+            const res = await fetch('http://localhost:3000/api/orgs', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ name })
+            });
+
+            const data = await res.json();
+            document.getElementById('org-msg').textContent = data.message;
+            getOrgs();
+        }
+
+        async function getOrgs() {
+            const res = await fetch('http://localhost:3000/api/orgs', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            const orgs = await res.json();
+            const list = document.getElementById('org-list');
+            list.innerHTML = '';
+            orgs.forEach(org => {
+                list.innerHTML += `<li>${org.id} - ${org.name}</li>`;
+            });
+        }
+    </script>
+</body>
+</html>
